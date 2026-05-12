@@ -1,0 +1,2 @@
+g++ main.cpp slau.cpp utils.cpp -o main.exe
+.\main.exe
