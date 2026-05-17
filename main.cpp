@@ -73,7 +73,7 @@ int main() {
     cout << "Size\tGauss NoPivot\tGauss WithPivot\tLU Decomp\tLU Solve" << endl;
     cout << "----\t-------------\t----------------\t----------\t--------" << endl;
     
-    for (int n : sizes) {
+    for (int n : sizes){
         // Генерация случайной матрицы и правой части
         auto A_exp = generateRandomMatrix(n, 42);
         auto b_exp = generateRandomRHS(n, 42);
@@ -104,7 +104,6 @@ int main() {
         end = high_resolution_clock::now();
         double time_lu_solve = duration<double>(end - start).count();
         
-        // Вывод результатов
         cout << n << "\t"
              << time_no_pivot << "\t\t"
              << time_pivot << "\t\t"
@@ -122,25 +121,24 @@ int main() {
     cout << "k\tGauss total\tLU total\tLU speedup" << endl;
     cout << "-\t-----------\t--------\t-----------" << endl;
     
-    // Генерируем одну матрицу
     auto A_multi = generateRandomMatrix(n_fixed, 42);
     
-    for (int k : ks) {
+    for (int k : ks){
         // Генерируем k правых частей
         vector<vector<double>> B_multi;
         for (int i = 0; i < k; i++) {
             B_multi.push_back(generateRandomRHS(n_fixed, 42 + i));
         }
         
-        // 1. Метод Гаусса с выбором (каждая система решается отдельно)
+        // 1. Метод Гаусса с выбором
         auto start = high_resolution_clock::now();
-        for (int i = 0; i < k; i++) {
+        for (int i = 0; i < k; i++){
             auto x_gauss = gaussWithPivot(A_multi, B_multi[i]);
         }
         auto end = high_resolution_clock::now();
         double time_gauss = duration<double>(end - start).count();
         
-        // 2. LU-разложение (одно разложение + k решений)
+        // 2. LU-разложение
         start = high_resolution_clock::now();
         vector<vector<double>> L, U;
         luDecomposition(A_multi, L, U);
@@ -152,7 +150,7 @@ int main() {
         end = high_resolution_clock::now();
         double time_lu = duration<double>(end - start).count();
         
-        // 3. Вычисляем ускорение
+        // 3. ускорение
         double speedup = time_gauss / time_lu;
         
         cout << k << "\t" << time_gauss << "\t\t" << time_lu << "\t\t" << speedup << endl;
@@ -167,13 +165,10 @@ int main() {
     cout << "-\t------\t\t--------------\t\t-------------" << endl;
     
     for (int n : hilbert_sizes) {
-        // Строим матрицу Гильберта
         auto H = hilbertMatrix(n);
         
-        // Точное решение: все единицы
         vector<double> x_exact(n, 1.0);
         
-        // Вычисляем правую часть: b = H * x_exact
         vector<double> b_hilbert(n, 0.0);
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
@@ -181,15 +176,12 @@ int main() {
             }
         }
         
-        // Решаем методом Гаусса без выбора
         auto x_no_pivot = gaussNoPivot(H, b_hilbert);
         
-        // Решаем методом Гаусса с выбором
         auto x_pivot = gaussWithPivot(H, b_hilbert);
         
-        // Вычисляем относительные погрешности
         double error_no_pivot = 0.0, error_pivot = 0.0;
-        double norm_x = sqrt(n);  // норма вектора из единиц
+        double norm_x = sqrt(n);
         
         for (int i = 0; i < n; i++) {
             error_no_pivot += (x_no_pivot[i] - 1.0) * (x_no_pivot[i] - 1.0);
@@ -198,7 +190,6 @@ int main() {
         error_no_pivot = sqrt(error_no_pivot) / norm_x;
         error_pivot = sqrt(error_pivot) / norm_x;
         
-        // Невязки
         double residual_no_pivot = computeResidual(H, b_hilbert, x_no_pivot);
         double residual_pivot = computeResidual(H, b_hilbert, x_pivot);
         
